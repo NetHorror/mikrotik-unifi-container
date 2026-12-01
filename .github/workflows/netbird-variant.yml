@@ -30,11 +30,12 @@ jobs:
 
       - name: Resolve versions
         id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           UNIFI=$(grep -oP 'ARG PKGURL=.*/unifi/\K[0-9.]+(?=/unifi_sysvinit_all\.deb)' Dockerfile)
-          NB=$(curl -fsSL https://api.github.com/repos/netbirdio/netbird/releases/latest \
-                | python3 -c 'import sys, json; print(json.load(sys.stdin)["tag_name"].lstrip("v"))')
+          NB=$(gh api repos/netbirdio/netbird/releases/latest --jq '.tag_name | ltrimstr("v")')
           echo "unifi=${UNIFI}" >> "$GITHUB_OUTPUT"
           echo "netbird=${NB}" >> "$GITHUB_OUTPUT"
           echo "tag=${UNIFI}-netbird${NB}" >> "$GITHUB_OUTPUT"
